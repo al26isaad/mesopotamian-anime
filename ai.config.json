@@ -1,0 +1,37 @@
+
+{
+  "provider": "freellmapi",
+  "baseUrl": "http://localhost:3001/v1",
+  "defaultModel": "auto",
+  "tasks": {
+    "storyAnalysis": {
+      "enabled": true,
+      "model": "auto"
+    },
+    "imageGeneration": {
+      "enabled": true,
+      "model": "auto"
+    },
+    "videoGeneration": {
+      "enabled": true,
+      "model": "auto"
+    },
+    "speechGeneration": {
+      "enabled": true,
+      "model": "auto"
+    },
+    "musicGeneration": {
+      "enabled": true,
+      "model": "auto"
+    }
+  },
+  "routing": {
+    "automaticFallback": true,
+    "retryOnRateLimit": true,
+    "preferFreeModels": true
+  },
+  "security": {
+    "apiKeyEnvironmentVariable": "FREELLMAPI_API_KEY",
+    "neverStoreApiKeyInGitHub": true
+  }
+}
