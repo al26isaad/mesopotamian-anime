@@ -8,65 +8,42 @@ import {
   Easing,
 } from "remotion";
 
+import { scenes } from "./scenes";
+
 import gilgameshImage from "../assets/characters/Gilgamesh-reference.png";
 import enkiduImage from "../assets/characters/enkidu-reference.png";
 
-const scenes = [
-  {
-    title: "أوروك",
-    text: "قبل آلاف السنين، قامت في بلاد الرافدين مدينة عظيمة...",
-    character: null,
-    color: "#a87942",
-  },
-  {
-    title: "كلكامش",
-    text: "ملك أوروك، صاحب القوة التي تجاوزت حدود البشر.",
-    character: "gilgamesh",
-    color: "#b58a4e",
-  },
-  {
-    title: "ملك لا يشبه الملوك",
-    text: "ثلثاه من الآلهة، وثلثه من البشر، كما تروي الملحمة.",
-    character: "gilgamesh",
-    color: "#a87942",
-  },
-  {
-    title: "إنكيدو",
-    text: "ظهر رجل البرية الذي سيغيّر مصير الملك إلى الأبد.",
-    character: "enkidu",
-    color: "#71805b",
-  },
-  {
-    title: "البحث عن الخلود",
-    text: "لكن هل يستطيع الإنسان أن يهزم الموت؟",
-    character: "gilgamesh",
-    color: "#bd8750",
-  },
-];
-
 export const GilgameshVideo: React.FC = () => {
   const frame = useCurrentFrame();
-  const sceneDuration = 300;
 
-  const sceneIndex = Math.min(
-    Math.floor(frame / sceneDuration),
-    scenes.length - 1
-  );
+  let elapsed = 0;
+  let sceneIndex = scenes.length - 1;
 
-  const localFrame = frame - sceneIndex * sceneDuration;
+  for (let i = 0; i < scenes.length; i++) {
+    if (frame < elapsed + scenes[i].duration) {
+      sceneIndex = i;
+      break;
+    }
+    elapsed += scenes[i].duration;
+  }
+
   const scene = scenes[sceneIndex];
+  const localFrame = frame - elapsed;
 
   const opacity = interpolate(
     localFrame,
-    [0, 35, 255, 300],
+    [0, 30, scene.duration - 30, scene.duration],
     [0, 1, 1, 0],
-    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    }
   );
 
   const zoom = interpolate(
     localFrame,
-    [0, 300],
-    [1, 1.13],
+    [0, scene.duration],
+    [1, 1.12],
     {
       easing: Easing.inOut(Easing.ease),
       extrapolateLeft: "clamp",
@@ -88,17 +65,8 @@ export const GilgameshVideo: React.FC = () => {
           "linear-gradient(145deg, #101722, #34291f 55%, #090b10)",
         color: "#f3dfb2",
         fontFamily: "Noto Naskh Arabic, Arial, sans-serif",
-        overflow: "hidden",
       }}
     >
-      {/* Cinematic background light */}
-      <AbsoluteFill
-        style={{
-          background: `radial-gradient(circle at 50% 40%, ${scene.color}55, transparent 65%)`,
-        }}
-      />
-
-      {/* Character artwork */}
       {characterImage && (
         <AbsoluteFill
           style={{
@@ -110,8 +78,8 @@ export const GilgameshVideo: React.FC = () => {
           <Img
             src={characterImage}
             style={{
-              height: "88%",
               width: "95%",
+              height: "88%",
               objectFit: "contain",
               transform: `scale(${zoom})`,
               filter: "drop-shadow(0 15px 35px #00000099)",
@@ -120,26 +88,19 @@ export const GilgameshVideo: React.FC = () => {
         </AbsoluteFill>
       )}
 
-      {/* Dark cinematic overlay */}
       <AbsoluteFill
         style={{
           background:
-            "linear-gradient(to bottom, #00000020 0%, transparent 35%, #080909dd 100%)",
+            "linear-gradient(to bottom, #00000020, transparent 35%, #080909dd)",
         }}
       />
 
-      {/* Scene title and narration */}
       <AbsoluteFill
         style={{
           justifyContent: "flex-end",
           alignItems: "center",
           padding: "0 65px 170px",
           opacity,
-          transform: `translateY(${interpolate(
-            localFrame,
-            [0, 300],
-            [25, -10]
-          )}px)`,
         }}
       >
         <div
@@ -147,7 +108,6 @@ export const GilgameshVideo: React.FC = () => {
             fontSize: 82,
             fontWeight: 900,
             textAlign: "center",
-            textShadow: "0 5px 25px #000",
           }}
         >
           {scene.title}
@@ -168,14 +128,12 @@ export const GilgameshVideo: React.FC = () => {
             lineHeight: 1.8,
             textAlign: "center",
             maxWidth: 850,
-            textShadow: "0 3px 15px #000",
           }}
         >
-          {scene.text}
+          {scene.narration}
         </div>
       </AbsoluteFill>
 
-      {/* Project identity */}
       <div
         style={{
           position: "absolute",
@@ -184,7 +142,6 @@ export const GilgameshVideo: React.FC = () => {
           textAlign: "center",
           fontSize: 21,
           color: "#c9a875",
-          letterSpacing: 4,
         }}
       >
         أساطير بلاد الرافدين
