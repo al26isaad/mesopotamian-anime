@@ -1,0 +1,12 @@
+{
+  "episodeId": "gilgamesh-episode-01",
+  "assets": [
+    {
+      "id": "uruk-background",
+      "sceneId": "uruk",
+      "type": "image",
+      "model": "sana",
+      "prompt": "Cinematic Japanese anime background, ancient Mesopotamian city of Uruk, monumental ziggurat, golden sunrise, historically inspired Sumerian architecture, serious epic atmosphere, highly detailed environment, no text, no characters"
+    }
+  ]
+}

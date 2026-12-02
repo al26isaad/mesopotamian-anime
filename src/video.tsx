@@ -1,4 +1,3 @@
-
 import React from "react";
 import {
   AbsoluteFill,
@@ -10,6 +9,7 @@ import {
 
 import { scenes } from "./scenes";
 
+import urukBackground from "../assets/generated/gilgamesh-episode-01/uruk-background.jpg";
 import gilgameshImage from "../assets/characters/Gilgamesh-reference.png";
 import enkiduImage from "../assets/characters/enkidu-reference.png";
 
@@ -58,15 +58,38 @@ export const GilgameshVideo: React.FC = () => {
       ? enkiduImage
       : null;
 
+  const backgroundImage =
+    scene.id === "uruk" ? urukBackground : null;
+
   return (
     <AbsoluteFill
       style={{
-        background:
-          "linear-gradient(145deg, #101722, #34291f 55%, #090b10)",
+        background: "linear-gradient(145deg, #101722, #34291f, #090b10)",
         color: "#f3dfb2",
         fontFamily: "Noto Naskh Arabic, Arial, sans-serif",
       }}
     >
+      {backgroundImage && (
+        <AbsoluteFill>
+          <Img
+            src={backgroundImage}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              transform: `scale(${zoom})`,
+            }}
+          />
+        </AbsoluteFill>
+      )}
+
+      <AbsoluteFill
+        style={{
+          background:
+            "linear-gradient(to bottom, #00000055, #00000015 35%, #080909e8)",
+        }}
+      />
+
       {characterImage && (
         <AbsoluteFill
           style={{
@@ -87,13 +110,6 @@ export const GilgameshVideo: React.FC = () => {
           />
         </AbsoluteFill>
       )}
-
-      <AbsoluteFill
-        style={{
-          background:
-            "linear-gradient(to bottom, #00000020, transparent 35%, #080909dd)",
-        }}
-      />
 
       <AbsoluteFill
         style={{
