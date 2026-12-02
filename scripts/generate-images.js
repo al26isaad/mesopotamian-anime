@@ -33,16 +33,11 @@ async function generate(asset) {
 
     if (response.ok) return data;
 
-    const message = JSON.stringify(data);
-    console.log("تعذر التوليد:", message);
+    console.log("تعذر التوليد:", JSON.stringify(data));
 
     if (
       attempt === 3 ||
-      !(
-        response.status === 429 ||
-        response.status === 503 ||
-        response.status >= 500
-      )
+      !(response.status === 429 || response.status === 503 || response.status >= 500)
     ) {
       throw new Error("فشل التوليد بعد المحاولات المتاحة");
     }
@@ -51,40 +46,91 @@ async function generate(asset) {
   }
 }
 
+function detectExtension(buffer) {
+  if (
+    buffer[0] === 0xFF &&
+    buffer[1] === 0xD8 &&
+    buffer[2] === 0xFF
+  ) return ".jpg";
+
+  if (
+    buffer[0] === 0x89 &&
+    buffer.toString("ascii", 1, 4) === "PNG"
+  ) return ".png";
+
+  if (
+    buffer.toString("ascii", 0, 4) === "RIFF" &&
+    buffer.toString("ascii", 8, 12) === "WEBP"
+  ) return ".webp";
+
+  throw new Error("صيغة الصورة غير مدعومة أو غير معروفة");
+}
+
+async function getImageBuffer(item) {
+  if (item?.b64_json) {
+    return Buffer.from(item.b64_json, "base64");
+  }
+
+  if (item?.url) {
+    const response = await fetch(item.url);
+
+    if (!response.ok) {
+      throw new Error("فشل تحميل الصورة");
+    }
+
+    return Buffer.from(await response.arrayBuffer());
+  }
+
+  throw new Error("استجابة الصورة لا تحتوي على بيانات أو رابط");
+}
+
 async function main() {
-  if (!API_KEY) throw new Error("مفتاح API غير موجود");
+  if (!API_KEY) {
+    throw new Error("مفتاح API غير موجود في FREELLMAPI_API_KEY");
+  }
 
   const planPath = process.argv[2] || "production/episode-01.json";
+
+  if (!fs.existsSync(planPath)) {
+    throw new Error("ملف خطة الإنتاج غير موجود: " + planPath);
+  }
+
   const plan = JSON.parse(fs.readFileSync(planPath, "utf8"));
 
   const outputDir = path.join(
-    "assets", "generated", safeName(plan.episodeId || "episode-01")
+    "assets",
+    "generated",
+    safeName(plan.episodeId || "episode-01")
   );
 
   fs.mkdirSync(outputDir, { recursive: true });
 
-  for (const asset of (plan.assets || []).filter(a => a.type === "image" && a.prompt)) {
-    const name = safeName(asset.id || asset.sceneId || "scene");
-    const outputPath = path.join(outputDir, name + ".png");
+  const assets = (plan.assets || []).filter(
+    asset => asset.type === "image" && asset.prompt
+  );
 
-    if (fs.existsSync(outputPath) && !asset.regenerate) {
-      console.log("موجودة مسبقاً:", name);
+  for (const asset of assets) {
+    const name = safeName(asset.id || asset.sceneId || "scene");
+
+    const existingExtensions = [".jpg", ".png", ".webp"];
+    const existingFile = existingExtensions
+      .map(ext => path.join(outputDir, name + ext))
+      .find(file => fs.existsSync(file));
+
+    if (existingFile && !asset.regenerate) {
+      console.log("موجودة مسبقاً:", existingFile);
       continue;
     }
 
     console.log("جاري توليد:", name);
+
     const data = await generate(asset);
     const item = data.data?.[0];
+    const imageBuffer = await getImageBuffer(item);
+    const extension = detectExtension(imageBuffer);
+    const outputPath = path.join(outputDir, name + extension);
 
-    if (item?.b64_json) {
-      fs.writeFileSync(outputPath, Buffer.from(item.b64_json, "base64"));
-    } else if (item?.url) {
-      const image = await fetch(item.url);
-      if (!image.ok) throw new Error("فشل تحميل الصورة");
-      fs.writeFileSync(outputPath, Buffer.from(await image.arrayBuffer()));
-    } else {
-      throw new Error("استجابة الصورة غير معروفة");
-    }
+    fs.writeFileSync(outputPath, imageBuffer);
 
     console.log("تم الحفظ:", outputPath);
   }

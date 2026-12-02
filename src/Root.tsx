@@ -1,11 +1,10 @@
-
 import React from "react";
 import { Composition } from "remotion";
 import { GilgameshVideo } from "./video";
-import { scenes } from "./scenes";
+import episode from "../production/current-episode.json";
 
-const totalDuration = scenes.reduce(
-  (total, scene) => total + scene.duration,
+const totalDuration = episode.scenes.reduce(
+  (total, scene) => total + Math.ceil(scene.durationSeconds * episode.fps),
   0
 );
 
@@ -15,9 +14,9 @@ export const Root: React.FC = () => {
       id="Gilgamesh"
       component={GilgameshVideo}
       durationInFrames={totalDuration}
-      fps={30}
-      width={1080}
-      height={1920}
+      fps={episode.fps}
+      width={episode.resolution.width}
+      height={episode.resolution.height}
     />
   );
 };

@@ -1,0 +1,52 @@
+{
+  "episodeId": "gilgamesh-test",
+  "title": "اختبار نظام الإنتاج",
+  "language": "ar",
+  "fps": 30,
+  "resolution": {
+    "width": 1080,
+    "height": 1920
+  },
+  "style": {
+    "visual": "Serious cinematic Japanese anime with semi-realistic ancient Mesopotamian environments",
+    "mood": "Epic, mysterious and dramatic",
+    "continuityRules": [
+      "Keep character appearance consistent across scenes",
+      "Use historically inspired Mesopotamian architecture"
+    ]
+  },
+  "characters": [
+    {
+      "id": "gilgamesh",
+      "name": "كلكامش",
+      "visualIdentity": "A powerful young Sumerian king with long dark hair, royal clothing and a commanding presence",
+      "referenceImage": "assets/characters/Gilgamesh-reference.png"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "uruk",
+      "title": "أوروك",
+      "narration": "في أرض الرافدين، ارتفعت مدينة أوروك شامخة بين مدن العالم القديم.",
+      "durationSeconds": 10,
+      "camera": {
+        "shot": "wide",
+        "movement": "slow-zoom-in"
+      },
+      "background": {
+        "prompt": "Ancient Sumerian city of Uruk, monumental ziggurat, sunrise, serious cinematic Japanese anime, historically inspired architecture, no text",
+        "file": "assets/generated/gilgamesh-test/uruk-background.jpg"
+      },
+      "characters": [],
+      "audio": {
+        "voiceFile": null,
+        "musicFile": null,
+        "soundEffects": []
+      },
+      "effects": [
+        "golden sunrise",
+        "atmospheric dust"
+      ]
+    }
+  ]
+}

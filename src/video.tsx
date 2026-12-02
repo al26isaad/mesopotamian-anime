@@ -5,34 +5,39 @@ import {
   useCurrentFrame,
   interpolate,
   Easing,
+  staticFile,
 } from "remotion";
 
-import { scenes } from "./scenes";
-
-import urukBackground from "../assets/generated/gilgamesh-episode-01/uruk-background.jpg";
-import gilgameshImage from "../assets/characters/Gilgamesh-reference.png";
-import enkiduImage from "../assets/characters/enkidu-reference.png";
+import episode from "../production/current-episode.json";
 
 export const GilgameshVideo: React.FC = () => {
   const frame = useCurrentFrame();
 
   let elapsed = 0;
-  let sceneIndex = scenes.length - 1;
+  let sceneIndex = episode.scenes.length - 1;
 
-  for (let i = 0; i < scenes.length; i++) {
-    if (frame < elapsed + scenes[i].duration) {
+  for (let i = 0; i < episode.scenes.length; i++) {
+    const duration = Math.ceil(
+      episode.scenes[i].durationSeconds * episode.fps
+    );
+
+    if (frame < elapsed + duration) {
       sceneIndex = i;
       break;
     }
-    elapsed += scenes[i].duration;
+
+    elapsed += duration;
   }
 
-  const scene = scenes[sceneIndex];
+  const scene = episode.scenes[sceneIndex];
+  const duration = Math.ceil(scene.durationSeconds * episode.fps);
   const localFrame = frame - elapsed;
+
+  const fadeFrames = Math.min(30, Math.floor(duration / 4));
 
   const opacity = interpolate(
     localFrame,
-    [0, 30, scene.duration - 30, scene.duration],
+    [0, fadeFrames, duration - fadeFrames, duration],
     [0, 1, 1, 0],
     {
       extrapolateLeft: "clamp",
@@ -42,7 +47,7 @@ export const GilgameshVideo: React.FC = () => {
 
   const zoom = interpolate(
     localFrame,
-    [0, scene.duration],
+    [0, duration],
     [1, 1.12],
     {
       easing: Easing.inOut(Easing.ease),
@@ -51,15 +56,35 @@ export const GilgameshVideo: React.FC = () => {
     }
   );
 
-  const characterImage =
-    scene.character === "gilgamesh"
-      ? gilgameshImage
-      : scene.character === "enkidu"
-      ? enkiduImage
-      : null;
+  const backgroundTransform =
+    scene.camera.movement === "pan-left"
+      ? `translateX(${(1 - zoom) * 250}px) scale(${zoom})`
+      : scene.camera.movement === "pan-right"
+      ? `translateX(${(zoom - 1) * 250}px) scale(${zoom})`
+      : scene.camera.movement === "tilt-up"
+      ? `translateY(${(zoom - 1) * -180}px) scale(${zoom})`
+      : scene.camera.movement === "tilt-down"
+      ? `translateY(${(zoom - 1) * 180}px) scale(${zoom})`
+      : `scale(${
+          scene.camera.movement === "static" ? 1 : zoom
+        })`;
 
-  const backgroundImage =
-    scene.id === "uruk" ? urukBackground : null;
+  const characterFiles = (
+    scene.characters as Array<{
+      characterId: string;
+      action: string;
+      file: string | null;
+    }>
+  ).map((item) => {
+    const character = episode.characters.find(
+      (entry) => entry.id === item.characterId
+    );
+
+    return {
+      id: item.characterId,
+      file: item.file || character?.referenceImage || null,
+    };
+  });
 
   return (
     <AbsoluteFill
@@ -69,15 +94,15 @@ export const GilgameshVideo: React.FC = () => {
         fontFamily: "Noto Naskh Arabic, Arial, sans-serif",
       }}
     >
-      {backgroundImage && (
+      {scene.background.file && (
         <AbsoluteFill>
           <Img
-            src={backgroundImage}
+            src={staticFile(scene.background.file)}
             style={{
               width: "100%",
               height: "100%",
               objectFit: "cover",
-              transform: `scale(${zoom})`,
+              transform: backgroundTransform,
             }}
           />
         </AbsoluteFill>
@@ -90,25 +115,28 @@ export const GilgameshVideo: React.FC = () => {
         }}
       />
 
-      {characterImage && (
-        <AbsoluteFill
-          style={{
-            justifyContent: "center",
-            alignItems: "center",
-            opacity,
-          }}
-        >
-          <Img
-            src={characterImage}
+      {characterFiles.map((character) =>
+        character.file ? (
+          <AbsoluteFill
+            key={character.id}
             style={{
-              width: "95%",
-              height: "88%",
-              objectFit: "contain",
-              transform: `scale(${zoom})`,
-              filter: "drop-shadow(0 15px 35px #00000099)",
+              justifyContent: "center",
+              alignItems: "center",
+              opacity,
             }}
-          />
-        </AbsoluteFill>
+          >
+            <Img
+              src={staticFile(character.file)}
+              style={{
+                width: "95%",
+                height: "88%",
+                objectFit: "contain",
+                transform: `scale(${zoom})`,
+                filter: "drop-shadow(0 15px 35px #00000099)",
+              }}
+            />
+          </AbsoluteFill>
+        ) : null
       )}
 
       <AbsoluteFill

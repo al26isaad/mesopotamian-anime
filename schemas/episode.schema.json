@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Mesopotamian Anime Episode",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["episodeId", "title", "language", "fps", "resolution", "style", "characters", "scenes"],
+  "properties": {
+    "episodeId": {"type": "string", "pattern": "^[a-zA-Z0-9_-]+$"},
+    "title": {"type": "string", "minLength": 1},
+    "language": {"type": "string", "const": "ar"},
+    "fps": {"type": "integer", "const": 30},
+    "resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["width", "height"],
+      "properties": {
+        "width": {"type": "integer", "const": 1080},
+        "height": {"type": "integer", "const": 1920}
+      }
+    },
+    "style": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["visual", "mood", "continuityRules"],
+      "properties": {
+        "visual": {"type": "string"},
+        "mood": {"type": "string"},
+        "continuityRules": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    },
+    "characters": {
+      "type": "array",
+      "items": {"$ref": "#/$defs/character"}
+    },
+    "scenes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/scene"}
+    }
+  },
+  "$defs": {
+    "character": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "visualIdentity"],
+      "properties": {
+        "id": {"type": "string"},
+        "name": {"type": "string"},
+        "visualIdentity": {"type": "string"},
+        "referenceImage": {"type": ["string", "null"]}
+      }
+    },
+    "scene": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "narration", "durationSeconds", "camera", "background", "characters", "audio", "effects"],
+      "properties": {
+        "id": {"type": "string"},
+        "title": {"type": "string"},
+        "narration": {"type": "string"},
+        "durationSeconds": {"type": "number", "exclusiveMinimum": 0},
+        "camera": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["shot", "movement"],
+          "properties": {
+            "shot": {"enum": ["wide", "medium", "close", "extreme-close"]},
+            "movement": {
+              "enum": ["static", "slow-zoom-in", "slow-zoom-out", "pan-left", "pan-right", "tilt-up", "tilt-down"]
+            }
+          }
+        },
+        "background": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prompt", "file"],
+          "properties": {
+            "prompt": {"type": "string"},
+            "file": {"type": ["string", "null"]}
+          }
+        },
+        "characters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["characterId", "action", "file"],
+            "properties": {
+              "characterId": {"type": "string"},
+              "action": {"type": "string"},
+              "file": {"type": ["string", "null"]}
+            }
+          }
+        },
+        "audio": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["voiceFile", "musicFile", "soundEffects"],
+          "properties": {
+            "voiceFile": {"type": ["string", "null"]},
+            "musicFile": {"type": ["string", "null"]},
+            "soundEffects": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["description", "file"],
+                "properties": {
+                  "description": {"type": "string"},
+                  "file": {"type": ["string", "null"]}
+                }
+              }
+            }
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {"type": "string"}
+        }
+      }
+    }
+  }
+}
